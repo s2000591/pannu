@@ -1,13 +1,15 @@
 #pragma once
-#include "Space.h"
+#include "Maze.h"
 struct Scene {
-    static constexpr int count=8;
-    inline static constexpr const char* names[]={"Pipes","Pump","Presence","Lost","Bloom","Dread","Steam","Echo"};
-    inline static constexpr std::array<double,count> defaults={.63,.69,.76,.72,.72,.66,.54,.88};
+    static constexpr int legacyCount=8,count=9;
+    inline static constexpr const char* names[]={"Pipes","Pump","Presence","Lost","Bloom","Dread","Steam","Echo","Maze"};
+    inline static constexpr std::array<double,count> defaults={.63,.69,.76,.72,.72,.66,.54,.88,1.};
     Space corridor;
+    Maze maze;
     double pipe=0,hit=0,steam=0,air=0,pump=0,angle=0,shift=0,near=0,power=0,wait=0;
     double next=3.1,release=8.7;
     void step(double t,double fs,const auto& p,double n) {
+        maze.step(t,fs,p,n);
         double clock=std::fmod(t,34.);
         // The motors coast to silence, revealing a slow pressure beat underneath.
         double cut=std::clamp(std::min(clock-16.,25.-clock),0.,1.);
@@ -26,7 +28,9 @@ struct Scene {
         pipe+=tau*(145+4*angle+47*hit)/fs;
         pump+=tau*(47.1+1.6*power+.43*std::sin(.76*t))/fs;
     }
-    void voice(const auto& v,const auto& p,double t,double,double& l,double& r) {
+    void voice(auto& v,const auto& p,double t,double n,double& l,double& r,double hz,double fs) {
+        maze.voice(v,p,hz,fs,n);
+        if(p[8]==1.) return;
         double a=v.phase,b=v.companion;
         double tone=.31*std::sin(a)+.21*std::sin(b+shift)+.12*std::sin(3*a);
         double tension=(.21*wait+.1*p[5])*std::sin(2*b+2.1*std::sin(t*1.9+v.drift));
@@ -35,7 +39,8 @@ struct Scene {
         double pan=v.pan+.4*shift;
         l+=x*(1-pan); r+=x*(1+pan);
     }
-    void environment(const auto& p,double,double t,double,double n,double m,double& l,double& r,double env) {
+    void environment(const auto& p,double fs,double t,double,double n,double m,double& l,double& r,double env) {
+        maze.run(p,fs,t,n,m,env);
         double machine=p[1]*power*(.62+.31*std::sin(12.3*t))*
             (.62*std::sin(pump)+.43*std::sin(2*pump)+.16*std::sin(5*pump)+.27*air);
         double knock=p[2]*hit*(.3+.64*near)*(.51*std::sin(pipe)+.21*std::sin(3*pipe)+.68*n*std::pow(hit,18));
@@ -46,5 +51,6 @@ struct Scene {
     }
     void space(double& l,double& r,double fs,const auto& p) {
         corridor.run(l,r,fs,p[7]*(1.1+.36*shift),.22+.16*shift,.78+.12*shift);
+        l=(1-p[8])*l+p[8]*maze.l; r=(1-p[8])*r+p[8]*maze.r;
     }
 };

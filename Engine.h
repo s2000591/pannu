@@ -7,6 +7,7 @@
 
 struct Engine {
     struct Voice {
+        Pipe pipe;
         int key = -1;
         double spark=0, grain=0, detune=0, scatter=0;
         double phase=0, companion=0, freq=0, amp=0, goal=0, pan=0, drift=0;
@@ -23,6 +24,7 @@ struct Engine {
     void prepare(double rate) {
         *this=Engine{};
         fs=rate;
+        scene.maze.prepare(fs);
         smooth=1/(.045*fs);
     }
     void on(int key,double velocity) {
@@ -31,6 +33,7 @@ struct Engine {
             if(x.key==key){ v=&x; break; }
             if(x.amp+x.goal<v->amp+v->goal) v=&x;
         }
+        if(v->key!=key || v->amp<1e-6) v->pipe={};
         v->key=key;
         v->freq=440*std::exp2((key-69)/12.);
         v->goal=.28+.72*velocity;
@@ -41,6 +44,7 @@ struct Engine {
         for(auto& v:voices) if(key<0 || key==v.key) v.goal=0;
     }
     std::array<float,2> tick() {
+        if(time==0) p=target;
         time+=1/fs;
         for(int i=0;i<Scene::count;i++) p[i]+=smooth*(target[i]-p[i]);
         double l=0,r=0,energy=0,root=1e6;
@@ -56,7 +60,7 @@ struct Engine {
             v.companion+=d*(1+.0028*v.drift+.0016*std::sin(time*.61+4*v.pan));
             if(v.phase>=tau) v.phase-=tau;
             if(v.companion>=tau) v.companion-=tau;
-            scene.voice(v,p,time,noise(),l,r);
+            scene.voice(v,p,time,noise(),l,r,d*fs/tau,fs);
         }
         if(root<1e6) {
             while(root>78) root*=.5;

@@ -55,9 +55,12 @@ public:
         for(auto* c:controls) stream.writeFloat(c->get());
     }
     void setStateInformation(const void* data,int bytes) override {
-        if(bytes!=4*Scene::count) return;
+        if(bytes!=4*Scene::count && bytes!=4*Scene::legacyCount) return;
         juce::MemoryInputStream stream(data,size_t(bytes),false);
-        for(auto* c:controls) c->setValueNotifyingHost(stream.readFloat());
+        for(int i=0;i<Scene::count;i++) {
+            float x=i<bytes/4 ? stream.readFloat() : 0.f;
+            controls[i]->setValueNotifyingHost(std::isfinite(x)?std::clamp(x,0.f,1.f):0.f);
+        }
     }
 };
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter(){return new Instrument;}
