@@ -1,5 +1,6 @@
 #include <JuceHeader.h>
 #include "Engine.h"
+#include "ui/PluginSurface.h"
 
 class Instrument final : public juce::AudioProcessor {
     Engine engine;
@@ -44,7 +45,7 @@ public:
     bool isMidiEffect() const override {return false;}
     double getTailLengthSeconds() const override {return 26;}
     bool hasEditor() const override {return true;}
-    juce::AudioProcessorEditor* createEditor() override {return new juce::GenericAudioProcessorEditor(*this);}
+    juce::AudioProcessorEditor* createEditor() override {return new kh::ui::PluginSurface(*this,"vuohi.pannu");}
     int getNumPrograms() override {return 1;}
     int getCurrentProgram() override {return 0;}
     void setCurrentProgram(int) override {}

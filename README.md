@@ -1,4 +1,4 @@
-# Pannu 0.2.0
+# Pannu 0.3.0
 
 Pannu on soitettava pannuhuonelabyrintti. Venttiili naksahtaa kahdesti ja viheltää.
 Kun palaat sen luo, ääni heijastuu paljon kauempaa. Samalla pumpun rahina
@@ -80,3 +80,11 @@ Testi tarkistaa venttiilin ajoituksen, jälkikäynnin, heijastusajat sekä hilja
 
     g++ -O3 -std=c++20 test.cpp -o test-engine
     ./test-engine
+
+## Käyttöliittymä 0.3.0
+
+Ensimmäisellä avauksella käytetään yhteistä oletusta tai Studio Dark -teemaa.
+
+Yläpalkissa on kuusi standarditeemaa ja 75–200 % zoomaus. Set default tallentaa yhteisen teeman ja koon. Default seuraa yhteistä valintaa seuraavalla avauskerralla. Ulkoasu on käyttäjäkohtainen. Äänipresetit ja automaatiot eivät sisällä teemaa.
+
+CMake hakee myös [UI-kirjaston](https://github.com/s2000591/kirjasto/blob/main/docs/PluginUI.md) lukitun version. Paikallinen kokeilu onnistuu lisäämällä konfigurointiin `-DFETCHCONTENT_SOURCE_DIR_KIRJASTO=C:/dev/kirjasto`. Pelkkä renderöijä toimii edelleen ilman JUCEa ja käyttöliittymää (`-DBUILD_PLUGIN=OFF`).
