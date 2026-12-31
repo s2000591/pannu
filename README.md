@@ -1,5 +1,7 @@
 # Pannu 0.3.0
 
+DAW:n valmistajaluettelossa plugin löytyy nimellä **Attic Workshop**. Aiempi asetustunnus säilyy.
+
 Pannu on soitettava pannuhuonelabyrintti. Venttiili naksahtaa kahdesti ja viheltää.
 Kun palaat sen luo, ääni heijastuu paljon kauempaa. Samalla pumpun rahina
 voimistuu. Onko laakerissa vikaa vai kuuletko koneen paremmin tästä kohdasta?
