@@ -65,7 +65,7 @@ Windowsissa Visual Studio 2022 ja Desktop development with C++.
     cmake --build build --config Release
 
 VST3 ja Standalone löytyvät build/Pannu_artefacts/Release-kansiosta.
-Käytössä on JUCE-vakioeditori. Standalone tarvitsee MIDI-syötteen.
+Standalone tarvitsee MIDI-syötteen.
 
 ## Kuuntelutesti
 
